@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<!-- 
+    ===============================================================
+    довольно умно что сюда зашел
+    Подсказка выбирается один раз на одно любое задание, вот ссылка
+    >>> https://freedownload.moy.su/index.html <<<
+    ===============================================================
+-->
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⛓ THE CHAIN ⛓</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;600&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --text: #dcdcdc;
+            --chain: #2a2a2a;
+            --accent: #fff;
+            --error: #800000;
+            --success: #00ff00;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Cormorant Garamond', serif;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chain-container {
+            position: fixed;
+            top: -100px; bottom: -100px;
+            width: 60px;
+            z-index: 1;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .chain-left { left: 20px; }
+        .chain-right { right: 20px; }
+        .chain-links {
+            display: flex;
+            flex-direction: column;
+            font-size: 40px;
+            color: var(--chain);
+            line-height: 35px;
+            animation: moveChain 10s linear infinite;
+        }
+        @keyframes moveChain {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        .main-container {
+            z-index: 10;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 6px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+            color: #666;
+        }
+
+        .riddle-content {
+            font-size: 1.3rem;
+            min-height: 300px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .binary-text {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+            color: #555;
+            margin-top: 20px;
+            letter-spacing: 1px;
+        }
+
+        .puzzle-wrapper {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            width: 640px;
+            height: 320px;
+            border: 1px solid #333;
+            margin-top: 20px;
+            background: #000;
+            gap: 1px; 
+        }
+
+        .puzzle-piece {
+            width: 80px;
+            height: 80px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' style='background:%23080808'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.25'/%3E%3Cpath d='M0 0 L640 320 M640 0 L0 320' stroke='%23111' stroke-width='1'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23666' font-family='serif' font-size='45px' letter-spacing='12px' font-weight='bold' opacity='0.7'%3EНЕСТАНДАРТНОСТЬ%3C/text%3E%3Cpath d='M0 80h640M0 160h640M0 240h640M80 0v320M160 0v320M240 0v320M320 0v320M400 0v320M480 0v320M560 0v320' stroke='%231a1a1a' stroke-width='1' stroke-dasharray='4,4'/%3E%3C/svg%3E");
+            background-size: 640px 320px;
+            cursor: pointer;
+            box-shadow: inset 0 0 0 1px #111;
+            transition: transform 0.2s, filter 0.2s;
+        }
+
+        .puzzle-piece:hover { filter: brightness(1.3); }
+        .puzzle-piece.selected {
+            box-shadow: inset 0 0 0 2px #fff;
+            z-index: 10;
+            transform: scale(0.95);
+        }
+
+        .puzzle-hint {
+            font-size: 0.8rem;
+            color: #555;
+            margin-top: 15px;
+            font-family: 'Cinzel', serif;
+        }
+
+
+        .word-list {
+            list-style: none;
+            padding: 0;
+            font-family: 'Cinzel', serif;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 1.1rem;
+            opacity: 0.7;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #444;
+            width: 100%;
+            max-width: 400px;
+            color: #fff;
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 10px;
+            outline: none;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+        input:focus { border-bottom-color: #fff; }
+
+        .btn-action {
+            margin-top: 20px;
+            background: #111;
+            border: 1px solid #444;
+            color: #888;
+            padding: 12px 35px;
+            cursor: pointer;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        .btn-action:hover { border-color: #fff; color: #fff; }
+
+        .status { margin-top: 15px; height: 20px; font-size: 0.8rem; color: var(--error); }
+
+        .white-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; color: black; display: none;
+            flex-direction: column; align-items: center; justify-content: center; z-index: 100;
+        }
+        .white-screen a {
+            color: black; font-size: 1.5rem; text-decoration: none;
+            border-bottom: 2px solid black; font-weight: bold;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: blur(0); } }
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+
+        @media (max-width: 700px) {
+            .puzzle-wrapper { width: 320px; height: 160px; }
+            .puzzle-piece { width: 40px; height: 40px; background-size: 320px 160px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chain-container chain-left"><div class="chain-links"><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span></div></div>
+    <div class="chain-container chain-right"><div class="chain-links"><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span></div></div>
+
+    <div class="main-container" id="game-ui">
+        <h1>SEQUENCE <span id="lvl-num">I</span></h1>
+
+        <div id="riddle-box" class="riddle-content"></div>
+
+        <input type="text" id="answer-input" placeholder="ОТВЕТ" autocomplete="off">
+        <div class="status" id="feedback"></div>
+        <button id="dl-btn" class="btn-action" style="display:none" onclick="downloadFile()">СКАЧАТЬ ФАЙЛ</button>
+    </div>
+
+    <div class="white-screen" id="final-screen">
+        <p style="font-family: 'Cinzel', serif; letter-spacing: 5px; margin-bottom: 30px;">ТЫ НАШЕЛ ВЫХОД</p>
+        <a href="https://t.me/+yYk8iGiLdktjYTM6" target="_blank">НАПИСАТЬ</a>
+    </div>
+
+    <script>
+        console.log("%c STOP! \n Ответы здесь не найти. \n Если ты застрял, иди сюда: https://freedownload.moy.su/index.html", "color: red; font-size: 20px; font-weight: bold;");
+
+        const levels = [
+            {
+                id: 1,
+                text: `<p>Я — первое. Моя жизнь — позиция в авлифтае.</p><p style="letter-spacing: 3px; border: 1px solid #333; padding: 10px;">2, 5, 7, 9, 14, 14, 9, 14, 7</p>`,
+                key: "YmVnaW5uaW5n"
+            },
+            {
+                id: 2,
+                text: `<p>Глаза обманывают? Верно?</p><div class="binary-text">11010000 10111110 11010000 10110001 00100000 11010000 10111100 11010000 10110000 00100000 11010001 10000000 11010000 10110000 00100000 11010000 10110111 11010001 10000011 00100000 11010000 10111110 11010000 10110100 11010000 10110000 00100000 11010001 10000001 11010000 10110010</div>`,
+                key: "0YHQstC+0LHQvtC00LDRgNCw0LfRg9C80LA="
+            },
+            {
+                id: 3,
+                text: `<p>То, что ты видишь, имеет правильную суть?</p><div class="binary-text" style="color:#444">11010001 10000001 11010000 10110010 11010000 10111110 11010000 10110101 11010000 10111110 11010001 10000010 11010000 10110001 11010001 10000000 11010000 10111110 11010001 10000001 11010001 10001100 11010000 10111100 11010001 10001011 11010001 10001000 11010000 10111011 11010000 10110101 11010000 10111101 11010000 10111000 11010000 10110101</div>`,
+                key: "0L7RgtCx0YDQvtGB0YzRgdCy0L7QtdC80YvRiNC70LXQvdC40LU="
+            },
+            {
+                id: 4,
+                text: `<p>Истина разбита на 32 части.</p><div id="puz-wrap" class="puzzle-wrapper"></div><div class="puzzle-hint">(ЛКМ — поменять местами | ПКМ — вращать деталь)</div>`,
+                key: "0L3QtdGB0YLQsNC90LTQsNGA0YLQvdC+0YHRgtGM",
+                isPuzzle: true
+            },
+            {
+                id: 5,
+                text: `<p>Думаешь метаться из стороны в сторону лучшая идея?</p><ul class="word-list"><li>down</li><li>piano</li><li>negation</li><li>light</li><li>anti</li><li>self</li><li>raise</li><li>aka</li><li>interesting</li><li>void</li></ul>`,
+                key: "ZG9udGFmcmFpZA=="
+            },
+            {
+                id: 6,
+                text: `<p>Ответ скрыт внутри.</p>`,
+                key: "0LbQuNC30L3RjA==",
+                isFile: true
+            }
+        ];
+
+        let current = 0;
+        let selectedPiece = null;
+
+        const ui = {
+            lvl: document.getElementById('lvl-num'),
+            box: document.getElementById('riddle-box'),
+            inp: document.getElementById('answer-input'),
+            msg: document.getElementById('feedback'),
+            dlBtn: document.getElementById('dl-btn'),
+            final: document.getElementById('final-screen'),
+            game: document.getElementById('game-ui')
+        };
+
+        function initLevel() {
+            if(current >= levels.length) {
+                endGame();
+                return;
+            }
+            const data = levels[current];
+            
+            ui.box.style.animation = 'none';
+            ui.box.offsetHeight; 
+            ui.box.style.animation = 'fadeIn 1.2s ease-in-out';
+
+            ui.lvl.innerText = toRoman(current + 1);
+            ui.box.innerHTML = data.text;
+            ui.inp.value = "";
+            ui.msg.innerText = "";
+            
+            if(data.isPuzzle) initPuzzle();
+            ui.dlBtn.style.display = data.isFile ? 'inline-block' : 'none';
+            ui.inp.focus();
+        }
+
+        function initPuzzle() {
+            const wrapper = document.getElementById('puz-wrap');
+            if(!wrapper) return;
+            wrapper.innerHTML = '';
+
+            let indices = Array.from({length: 32}, (_, i) => i);
+            indices.sort(() => Math.random() - 0.5);
+
+            indices.forEach((posIndex) => {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+
+                const col = posIndex % 8; 
+                const row = Math.floor(posIndex / 8);
+                piece.style.backgroundPosition = `-${col * 80}px -${row * 80}px`;
+
+                const rotations = [0, 90, 180, 270];
+                const randRot = rotations[Math.floor(Math.random() * rotations.length)];
+                piece.dataset.rot = randRot;
+                piece.style.transform = `rotate(${randRot}deg)`;
+                piece.onclick = () => handlePieceClick(piece);
+
+                piece.oncontextmenu = (e) => {
+                    e.preventDefault();
+                    let currentRot = (parseInt(piece.dataset.rot) + 90) % 360;
+                    piece.dataset.rot = currentRot;
+                    piece.style.transform = `rotate(${currentRot}deg)`;
+                };
+
+                wrapper.appendChild(piece);
+            });
+        }
+
+        function handlePieceClick(piece) {
+            if (!selectedPiece) {
+                selectedPiece = piece;
+                piece.classList.add('selected');
+            } else {
+                const tempBg = selectedPiece.style.backgroundPosition;
+                selectedPiece.style.backgroundPosition = piece.style.backgroundPosition;
+                piece.style.backgroundPosition = tempBg;
+                
+                const tempRot = selectedPiece.dataset.rot;
+                const tempTrans = selectedPiece.style.transform;
+                
+                selectedPiece.dataset.rot = piece.dataset.rot;
+                selectedPiece.style.transform = piece.style.transform;
+                
+                piece.dataset.rot = tempRot;
+                piece.style.transform = tempTrans;
+                
+                selectedPiece.classList.remove('selected');
+                selectedPiece = null;
+            }
+        }
+
+        function safeEncode(str) {
+            return btoa(unescape(encodeURIComponent(str)));
+        }
+
+        function check() {
+            const raw = ui.inp.value;
+            const val = raw.toLowerCase().replace(/\s/g, '');
+            const encodedVal = safeEncode(val);
+            const target = levels[current].key;
+
+            if (encodedVal === target) {
+                ui.msg.innerText = "ДОСТУП РАЗРЕШЕН";
+                ui.msg.style.color = "var(--success)";
+                ui.inp.disabled = true;
+                setTimeout(() => {
+                    current++;
+                    ui.inp.disabled = false;
+                    initLevel();
+                }, 1000);
+            } else {
+                ui.msg.innerText = "ОШИБКА ДОСТУПА";
+                ui.msg.style.color = "var(--error)";
+                ui.inp.classList.add('shake');
+                setTimeout(() => ui.inp.classList.remove('shake'), 400);
+            }
+        }
+
+        function downloadFile() {
+            const content = `Поп обшйобёута т пеопдп гиепцб,\nоп оё гпиефц.\nПоп лпошбёута уйсё об лбноё,\nоп оё шёсуб.\nПоп уёшжу г зймбц,\nоп оё лспгэ.\nЁдп нпзоп рпуёсауэ г нпнёоу,\nоп оё обкуй об епспдё.\nПоп ётуэ гпрспт, об лпупськ лбзеьк пугёшбёу еёктугйён.`;
+            const blob = new Blob([content], {type: 'text/plain'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "riddle.txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function endGame() {
+            ui.game.style.display = 'none';
+            document.body.style.backgroundColor = 'white';
+            document.querySelectorAll('.chain-container').forEach(el => el.style.display = 'none');
+            ui.final.style.display = 'flex';
+        }
+
+        function toRoman(num) {
+            const r = {1:'I',2:'II',3:'III',4:'IV',5:'V',6:'VI'};
+            return r[num] || num;
+        }
+
+        ui.inp.addEventListener('keypress', e => { if(e.key === 'Enter') check(); });
+        initLevel();
+    </script>
+</body>
+</html>
