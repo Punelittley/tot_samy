@@ -35,6 +35,8 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            /* Добавлено для запрета выделения */
+            user-select: none; 
         }
 
         .chain-container {
@@ -201,7 +203,7 @@
         }
     </style>
 </head>
-<body>
+<body oncontextmenu="return false;"> <!-- Запрет правой кнопки мыши -->
 
     <div class="chain-container chain-left"><div class="chain-links"><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span></div></div>
     <div class="chain-container chain-right"><div class="chain-links"><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span><span>⛓</span></div></div>
@@ -222,6 +224,48 @@
     </div>
 
     <script>
+        /** ДОБАВЛЕННЫЙ БЛОК ЗАЩИТЫ **/
+        // 1. Блокировка горячих клавиш (F12, Ctrl+Shift+I, Ctrl+U и т.д.)
+        document.addEventListener('keydown', function(e) {
+            if (
+                e.key === "F12" ||
+                (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J" || e.key === "C")) ||
+                (e.ctrlKey && e.key === "U")
+            ) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // 2. Анти-отладка (бесконечный дебаггер при открытии консоли)
+        setInterval(function() {
+            (function() {
+                (function a() {
+                    try {
+                        (function b(i) {
+                            if (('' + (i / i)).length !== 1 || i % 20 === 0) {
+                                (function() {}).constructor('debugger')();
+                            } else {
+                                debugger;
+                            }
+                            b(++i);
+                        })(0);
+                    } catch (e) {
+                        setTimeout(a, 5000);
+                    }
+                })();
+            })();
+        }, 1000);
+
+        // 3. Очистка консоли
+        setInterval(function() {
+            console.clear();
+            console.log("%cSTOP!", "color: red; font-size: 40px; font-weight: bold;");
+            console.log("Доступ к консоли ограничен.");
+        }, 1000);
+        /** КОНЕЦ БЛОКА ЗАЩИТЫ **/
+
+
         console.log("%c STOP! \n Ответы здесь не найти. \n Если ты застрял, иди сюда: https://freedownload.moy.su/index.html", "color: red; font-size: 20px; font-weight: bold;");
 
         const levels = [
@@ -256,34 +300,6 @@
                 text: `<p>Ответ скрыт внутри.</p>`,
                 key: "0LbQuNC30L3RjA==",
                 isFile: true
-            },
-            {
-                id: 7,
-                text: `<p>Следуй за отражением в зеркале пустоты.</p><p style="font-family: monospace; letter-spacing: 2px;">[ 16 | 20 | 18 | 1 | 08 | 06 | 15 | 10 | 06 ]</p><p style="font-size: 0.8rem; opacity: 0.5;">(А=1, Б=2...)</p>`,
-                key: "0L7RgtGA0LDQttC10L3QuNC1"
-            },
-            {
-                id: 8,
-                text: `<p>Настрой частоту реальности. Погаси всё лишнее.</p><div id="light-game" class="lights-grid"></div><p id="game-code" style="margin-top:20px; color:#fff; font-weight:bold; letter-spacing:3px;"></p>`,
-                key: "0YHQuNC90LPRg9C70Y/RgNC90L7RgdGC0Yw="
-            },
-            {
-                id: 9,
-                text: `<p>Я — предел. За мной только тишина.</p><p style="font-family: 'Cinzel'; border: 1px double #555; padding: 20px;">LXXX / VIII + IX * II</p>`,
-                key: "0L/RgNC10LTQtdC7"
-            },
-            {
-                id: 10,
-                text: `<p style="letter-spacing: 2px;">ФИНАЛЬНЫЙ ПРОТОКОЛ</p>
-                      <div style="font-size: 0.9rem; color: #777; line-height: 1.6; text-align: left; max-width: 500px; margin: 0 auto; border-left: 2px solid #333; padding-left: 15px;">
-                        1. Количество звеньев в одной цепи.<br>
-                        2. Количество уровней в этом испытании.<br>
-                        3. Первая буква первого ответа.<br>
-                        4. Последняя цифра текущего года.<br>
-                        5. Слово из комментария в начале кода.
-                      </div>
-                      <p style="font-size: 0.8rem; margin-top: 20px; color: #444;">Формат кода: [Число][Число][Буква][Цифра][Слово]</p>`,
-                key: "MTMxMGIyMDI00LTQvtCy0L7Qu9GM0L3QvtGD0LzQvdC+0YfRgtC+0YHRjtC00LDQt9Cw0YjQtdC7"
             }
         ];
 
@@ -316,12 +332,7 @@
             ui.inp.value = "";
             ui.msg.innerText = "";
             
-            if(data.isPuzzle) {
-                initPuzzle();
-            } else if (current === 7) { 
-                 initLightsOut();
-            }
-
+            if(data.isPuzzle) initPuzzle();
             ui.dlBtn.style.display = data.isFile ? 'inline-block' : 'none';
             ui.inp.focus();
         }
@@ -379,50 +390,6 @@
                 
                 selectedPiece.classList.remove('selected');
                 selectedPiece = null;
-            }
-        }
-
-        function initLightsOut() {
-            const grid = document.getElementById('light-game');
-            if(!grid) return;
-            grid.innerHTML = '';
-            const size = 5;
-            const cells = [];
-
-            for (let i = 0; i < size * size; i++) {
-                const cell = document.createElement('div');
-                cell.className = 'light-cell';
-                cell.dataset.idx = i;
-                cell.onclick = () => {
-                    toggle(i);
-                    checkWin();
-                };
-                grid.appendChild(cell);
-                cells.push(cell);
-            }
-
-            function toggle(idx) {
-                const targets = [idx, idx-1, idx+1, idx-size, idx+size];
-                targets.forEach(t => {
-                    if (t >= 0 && t < size * size) {
-                        const rowCurrent = Math.floor(idx / size);
-                        const rowTarget = Math.floor(t / size);
-                        const colCurrent = idx % size;
-                        const colTarget = t % size;
-
-                        if(Math.abs(rowCurrent - rowTarget) + Math.abs(colCurrent - colTarget) <= 1) {
-                            cells[t].classList.toggle('on');
-                        }
-                    }
-                });
-            }
-
-            for(let k=0; k<15; k++) toggle(Math.floor(Math.random() * 25));
-
-            function checkWin() {
-                if (!cells.some(c => c.classList.contains('on'))) {
-                    document.getElementById('game-code').innerText = "КЛЮЧ: СИНГУЛЯРНОСТЬ";
-                }
             }
         }
 
